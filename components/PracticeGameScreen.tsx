@@ -946,7 +946,7 @@ export function PracticeGameScreen({
           }}
           activeOpacity={0.85}
         >
-          <Text style={styles.footerFinishBtnText}>Done learning? Click me</Text>
+          <Text style={styles.footerFinishBtnText}>Done learning? Tap me</Text>
         </TouchableOpacity>
       </View>
     </View>

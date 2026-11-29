@@ -921,7 +921,7 @@ export function ChallengeGameScreen({
             }}
             activeOpacity={0.85}
           >
-            <Text style={styles.footerFinishBtnText}>Done reviewing? Click me!</Text>
+            <Text style={styles.footerFinishBtnText}>Done reviewing? Tap me!</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -935,7 +935,7 @@ export function ChallengeGameScreen({
             }}
             activeOpacity={0.85}
           >
-            <Text style={styles.footerFinishBtnText}>Done learning? Click me</Text>
+            <Text style={styles.footerFinishBtnText}>Done learning? Tap me</Text>
           </TouchableOpacity>
         </View>
       )}
