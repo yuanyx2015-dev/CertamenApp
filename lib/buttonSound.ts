@@ -28,7 +28,8 @@ type SoundId =
   | 'practice'
   | 'arena'
   | 'type'
-  | 'slide';
+  | 'slide'
+  | 'joinSnare';
 
 const SOURCES: Record<SoundId, number> = {
   button: require('../assets/ui/button.wav'),
@@ -56,6 +57,7 @@ const SOURCES: Record<SoundId, number> = {
   arena: require('../assets/ui/tab-arena.wav'),
   type: require('../assets/ui/type.wav'),
   slide: require('../assets/ui/slide.wav'),
+  joinSnare: require('../assets/ui/join-snare.wav'),
 };
 
 const VOLUMES: Record<SoundId, number> = {
@@ -84,6 +86,7 @@ const VOLUMES: Record<SoundId, number> = {
   arena: 0.4,
   type: 0.22,
   slide: 0.2,
+  joinSnare: 0.4,
 };
 
 const players = new Map<SoundId, AudioPlayer>();
@@ -464,6 +467,11 @@ export function playCategorySound(index: number) {
 /** Ascend's C5 as a soft trumpet: da, then dadaaa on a C dominant chord, with a fading echo. */
 export function playStartSetArpeggio() {
   play('setStart');
+}
+
+/** Three snares at once: two sixteenths, then two eighths. Peak matches the other effects. */
+export function playJoinSnare() {
+  play('joinSnare');
 }
 
 /** E5 chime for the CertamenPrep logo and laurel, with a faint fourth below and major third above. */

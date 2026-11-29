@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Alert,
+  Animated,
   AppState,
+  Easing,
   Modal,
   Pressable,
   StyleSheet,
@@ -13,11 +15,13 @@ import { Text } from '../lib/AppText';
 import { FitScrollView } from './FitScrollView';
 import { GameHeaderFade } from './GameHeaderFade';
 import { FeedbackOverlay, type FeedbackOverlayHandle } from './RomanFeedback';
+import { RomanJoinShield } from './RomanJoinShield';
 import {
   duckSounds,
   playBuzzSound,
   playButtonSound,
   playCancelSound,
+  playJoinSnare,
   playNextSound,
   playTickSound,
   startTypewriter,
@@ -82,6 +86,41 @@ export function ArenaMatchScreen({
   const guards = useRef({ live: false, read: false, answer: false, next: false });
   const feedbackRef = useRef<FeedbackOverlayHandle>(null);
   const shownFeedback = useRef('');
+  const joinedGuest = useRef<string | null>(null);
+  const shieldOpacity = useRef(new Animated.Value(0)).current;
+  const shieldAnim = useRef<Animated.CompositeAnimation | null>(null);
+
+  useEffect(() => {
+    if (!view || view.phase !== 'lobby' || view.role !== 'host') return;
+    const guest = view.guest_name;
+    if (!guest) {
+      joinedGuest.current = null;
+      return;
+    }
+    if (guest === joinedGuest.current) return;
+    joinedGuest.current = guest;
+    playJoinSnare();
+    shieldAnim.current?.stop();
+    shieldOpacity.setValue(0);
+    const anim = Animated.sequence([
+      Animated.timing(shieldOpacity, {
+        toValue: 0.7,
+        duration: 700,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }),
+      Animated.timing(shieldOpacity, {
+        toValue: 0,
+        duration: 280,
+        easing: Easing.in(Easing.cubic),
+        useNativeDriver: true,
+      }),
+    ]);
+    shieldAnim.current = anim;
+    anim.start();
+  }, [view, shieldOpacity]);
+
+  useEffect(() => () => shieldAnim.current?.stop(), []);
 
   useEffect(() => {
     const len = view?.question_text?.length ?? 0;
@@ -383,6 +422,11 @@ export function ArenaMatchScreen({
           >
             <Text style={styles.textBtnLabel}>Leave</Text>
           </TouchableOpacity>
+          {view.role === 'host' ? (
+            <Animated.View pointerEvents="none" style={[styles.joinShield, { opacity: shieldOpacity }]}>
+              <RomanJoinShield />
+            </Animated.View>
+          ) : null}
         </View>
       )}
 
@@ -641,6 +685,16 @@ export function ArenaMatchScreen({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  joinShield: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    zIndex: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   play: { flex: 1, position: 'relative' },
   header: {
     flexDirection: 'row',
