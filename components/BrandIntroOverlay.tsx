@@ -4,6 +4,7 @@ import {
   Easing,
   Image,
   PixelRatio,
+  Pressable,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -89,11 +90,25 @@ export function BrandIntroOverlay({ visible, onFinished }: BrandIntroOverlayProp
   const lockupScale = useRef(new Animated.Value(1)).current;
   const caretOpacity = useRef(new Animated.Value(1)).current;
   const finishedRef = useRef(false);
+  const lastTapRef = useRef(0);
   const onFinishedRef = useRef(onFinished);
   onFinishedRef.current = onFinished;
 
   const players = useRef({ ticks, ring, ding });
   players.current = { ticks, ring, ding };
+
+  const skipIntro = () => {
+    const now = Date.now();
+    const previous = lastTapRef.current;
+    lastTapRef.current = now;
+    if (now - previous > 420) return;
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    players.current.ticks.pause();
+    players.current.ring.pause();
+    players.current.ding.pause();
+    onFinishedRef.current();
+  };
 
   useEffect(() => {
     return subscribeSoundMuted((next) => {
@@ -142,12 +157,13 @@ export function BrandIntroOverlay({ visible, onFinished }: BrandIntroOverlayProp
 
     let cancelled = false;
     finishedRef.current = false;
+    lastTapRef.current = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const running: Animated.CompositeAnimation[] = [];
     const later = (ms: number, fn: () => void) => {
       timers.push(
         setTimeout(() => {
-          if (!cancelled) fn();
+          if (!cancelled && !finishedRef.current) fn();
         }, ms)
       );
     };
@@ -460,6 +476,12 @@ export function BrandIntroOverlay({ visible, onFinished }: BrandIntroOverlayProp
           </Animated.View>
         </Animated.View>
       </View>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={skipIntro}
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      />
       {sharpReady ? (
         <Animated.View
           pointerEvents="none"
