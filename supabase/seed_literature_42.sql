@@ -1,0 +1,50 @@
+-- Literature set of 42. Skips a row if that question text is already stored.
+INSERT INTO public.questions (question_text, correct_answer, wrong_answers, category, difficulty)
+SELECT v.question_text, v.correct_answer, v.wrong_answers, v.category, v.difficulty
+FROM (VALUES
+  ('Livy traced Rome from its legendary founding through his own age in this enormous history, whose Latin title means ''From the Founding of the City.''', 'Ab Urbe Condita', ARRAY['Origines', 'De Bello Gallico', 'Historia Augusta']::text[], 'literature', 'medium'),
+  ('Tacitus narrated the Julio-Claudian emperors from the death of Augustus through the reign of Nero in this historical work.', 'Annals', ARRAY['Dialogus de Oratoribus', 'Periochae', 'Roman History']::text[], 'literature', 'medium'),
+  ('Tacitus wrote this biography of his father-in-law, a Roman governor and general whose campaigns took him into Britain.', 'Agricola', ARRAY['Life of Cato', 'Life of Pericles', 'Life of Hadrian']::text[], 'literature', 'medium'),
+  ('Horace''s lines ''carpe diem'' and ''nunc est bibendum'' appear in this collection of lyric poems.', 'Odes', ARRAY['Epodes', 'Epistles', 'Ars Poetica']::text[], 'literature', 'easy'),
+  ('Cicero delivered this set of four speeches against the conspirator who left Rome to join an armed rebellion in 63 BC.', 'In Catilinam', ARRAY['Pro Milone', 'Pro Archia', 'Philippics']::text[], 'literature', 'medium'),
+  ('Suetonius organized this collection as biographies of the dictator and the first eleven emperors, ending with Domitian.', 'The Twelve Caesars', ARRAY['Historia Augusta', 'Lives of the Sophists', 'Epitome de Caesaribus']::text[], 'literature', 'easy'),
+  ('Virgil filled this pastoral collection with shepherds who sing about love, poetry, and a changing Roman world.', 'Eclogues', ARRAY['Aeneid', 'Culex', 'Moretum']::text[], 'literature', 'medium'),
+  ('Virgil addressed farming, trees, livestock, and bees in this didactic poem dedicated to Maecenas.', 'Georgics', ARRAY['Aeneid', 'Copa', 'Ciris']::text[], 'literature', 'medium'),
+  ('Aeschylus followed the murder of Agamemnon, his son''s revenge, and a trial before Athena in this surviving tragic trilogy.', 'Oresteia', ARRAY['Seven Against Thebes', 'The Suppliants', 'Prometheus Bound']::text[], 'literature', 'medium'),
+  ('Sophocles centered this tragedy on a princess who defies Creon''s order and buries her brother Polyneices.', 'Antigone', ARRAY['Ajax', 'Electra', 'Philoctetes']::text[], 'literature', 'easy'),
+  ('Seneca addressed 124 philosophical letters to Lucilius in this collection about Stoic ethics and the proper use of time.', 'Epistulae Morales', ARRAY['De Brevitate Vitae', 'De Ira', 'De Clementia']::text[], 'literature', 'medium'),
+  ('Terence contrasted the strict Demea with the more permissive Micio in this comedy about two brothers and the sons they raise.', 'Adelphoe', ARRAY['Eunuchus', 'Phormio', 'Heauton Timorumenos']::text[], 'literature', 'hard'),
+  ('This Greek historian opened his account of the wars between Greece and Persia by explaining that he wished to preserve great deeds from oblivion.', 'Herodotus', ARRAY['Xenophon', 'Thucydides', 'Diodorus Siculus']::text[], 'literature', 'easy'),
+  ('Thucydides presented the long struggle between Athens and Sparta as a possession for all time in this unfinished account.', 'History of the Peloponnesian War', ARRAY['Hellenica', 'Constitution of the Athenians', 'Library of History']::text[], 'literature', 'easy'),
+  ('Plato explored justice, philosopher-rulers, and the allegory of the cave in this dialogue narrated by Socrates.', 'Republic', ARRAY['Laws', 'Statesman', 'Symposium']::text[], 'literature', 'easy'),
+  ('Aristotle analyzed tragedy, plot, recognition, and the emotions of pity and fear in this treatise.', 'Poetics', ARRAY['Rhetoric', 'Politics', 'Nicomachean Ethics']::text[], 'literature', 'medium'),
+  ('Aristophanes mocked Socrates through the Thinkery and followed Strepsiades'' desperate attempt to escape his debts in this comedy.', 'The Clouds', ARRAY['The Wasps', 'The Birds', 'The Frogs']::text[], 'literature', 'medium'),
+  ('Lucretius explained Epicurean physics, atoms, and freedom from the fear of death in this poem addressed to Memmius.', 'De Rerum Natura', ARRAY['De Natura Deorum', 'De Officiis', 'Tusculan Disputations']::text[], 'literature', 'medium'),
+  ('Plautus built this comedy around separated twin brothers whose identical appearance causes a chain of mistaken identities.', 'Menaechmi', ARRAY['Miles Gloriosus', 'Mostellaria', 'Pseudolus']::text[], 'literature', 'medium'),
+  ('Xenophon recounted the expedition of Cyrus the Younger and the difficult return of the Ten Thousand in this work.', 'Anabasis', ARRAY['Cyropaedia', 'Hellenica', 'Memorabilia']::text[], 'literature', 'easy'),
+  ('Tacitus began this work with the conflicts of AD 69 and continued into the rise of the Flavian dynasty.', 'Historiae', ARRAY['Dialogus de Oratoribus', 'De Oratore', 'Historia Augusta']::text[], 'literature', 'medium'),
+  ('Tacitus described the peoples, customs, and geography north of the Roman frontier in this short ethnographic work.', 'Germania', ARRAY['Chorographia', 'Getica', 'Description of Greece']::text[], 'literature', 'medium'),
+  ('Sallust narrated the conspiracy of 63 BC and portrayed its leader as energetic but morally corrupt in this monograph.', 'Bellum Catilinae', ARRAY['De Bello Civili', 'Commentariolum Petitionis', 'De Legibus']::text[], 'literature', 'medium'),
+  ('Sallust recounted Rome''s war against the North African king who bribed Roman officials in this historical monograph.', 'Bellum Iugurthinum', ARRAY['De Bello Africo', 'De Bello Hispaniensi', 'Bellum Alexandrinum']::text[], 'literature', 'medium'),
+  ('Ennius told Rome''s story from legendary beginnings to his own time in this epic written in dactylic hexameter.', 'Annales', ARRAY['Punica', 'Thebaid', 'Argonautica']::text[], 'literature', 'hard'),
+  ('Naevius combined the First Punic War with Rome''s legendary past in this early Latin epic, originally written in Saturnian verse.', 'Bellum Poenicum', ARRAY['Punica', 'Achilleid', 'Cynegetica']::text[], 'literature', 'hard'),
+  ('Apuleius followed Lucius through a disastrous transformation into a donkey and a final rescue by Isis in this Latin novel.', 'The Golden Ass', ARRAY['Apologia', 'Florida', 'On the God of Socrates']::text[], 'literature', 'easy'),
+  ('Petronius included the extravagant dinner of Trimalchio in this fragmentary Latin prose narrative.', 'Satyricon', ARRAY['Apocolocyntosis', 'Aethiopica', 'Cena Cypriani']::text[], 'literature', 'medium'),
+  ('This Greek-speaking Roman senator composed an eighty-book history of Rome that extended into his own imperial age.', 'Cassius Dio', ARRAY['Diodorus Siculus', 'Pompeius Trogus', 'Herodian']::text[], 'literature', 'medium'),
+  ('Eutropius dedicated this concise ten-book survey of Roman history to the emperor Valens and carried it through the reign of Jovian.', 'Breviarium ab Urbe Condita', ARRAY['De Caesaribus', 'Epitome de Caesaribus', 'Chronicle of 354']::text[], 'literature', 'hard'),
+  ('This Greek historian explained how Rome came to dominate the Mediterranean and famously analyzed its mixed constitution.', 'Polybius', ARRAY['Ephorus', 'Timaeus', 'Theopompus']::text[], 'literature', 'medium'),
+  ('Lucan made the civil war between Caesar and Pompey the subject of this epic poem, named for the battlefield where Pompey was defeated.', 'Pharsalia', ARRAY['Punica', 'Thebaid', 'Achilleid']::text[], 'literature', 'medium'),
+  ('Cornelius Nepos organized biographies of famous men by category in this collection, of which the lives of foreign commanders largely survive.', 'De Viris Illustribus', ARRAY['Parallel Lives', 'Historia Augusta', 'De Poetis']::text[], 'literature', 'hard'),
+  ('Appian devoted this part of his Roman history to the conflicts of Rome''s final republican century, from the Gracchi through the fall of Sextus Pompey.', 'Civil Wars', ARRAY['Syrian Wars', 'Mithridatic Wars', 'Iberian Wars']::text[], 'literature', 'hard'),
+  ('Dionysius of Halicarnassus traced Rome from its mythical origins to the beginning of the First Punic War in this Greek history.', 'Roman Antiquities', ARRAY['Roman History', 'History Against the Pagans', 'Historia Augusta']::text[], 'literature', 'hard'),
+  ('Ammianus Marcellinus wrote this late Roman history, whose surviving books cover AD 353 through the Battle of Adrianople in 378.', 'Res Gestae', ARRAY['Historia Nova', 'De Caesaribus', 'Chronicon']::text[], 'literature', 'hard'),
+  ('This Roman soldier and historian dedicated a rapid two-book survey of Roman history to Marcus Vinicius.', 'Velleius Paterculus', ARRAY['Valerius Maximus', 'Curtius Rufus', 'Pompeius Trogus']::text[], 'literature', 'hard'),
+  ('This author produced a brief and rhetorically vivid history of Rome, usually titled the Epitome of Roman History and traditionally linked to Livy.', 'Florus', ARRAY['Justin', 'Orosius', 'Aurelius Victor']::text[], 'literature', 'hard'),
+  ('Sophocles set this tragedy during a plague at Thebes, where the king''s search for a murderer reveals his own identity.', 'Oedipus Rex', ARRAY['Ajax', 'Trachiniae', 'Philoctetes']::text[], 'literature', 'easy'),
+  ('Seneca dramatized Atreus'' revenge and the horrifying banquet served to his brother in this tragedy.', 'Thyestes', ARRAY['Phaedra', 'Medea', 'Troades']::text[], 'literature', 'hard'),
+  ('Juvenal attacked Roman vice and gave later readers phrases such as ''bread and circuses'' in this collection of poems.', 'Satires', ARRAY['Epigrams', 'Silvae', 'Punica']::text[], 'literature', 'medium'),
+  ('Pliny the Younger described the eruption of Vesuvius and later preserved his official correspondence with Trajan in this collection.', 'Epistulae', ARRAY['Panegyricus', 'Noctes Atticae', 'Apologia']::text[], 'literature', 'medium')
+) AS v(question_text, correct_answer, wrong_answers, category, difficulty)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.questions q WHERE q.question_text = v.question_text
+);
