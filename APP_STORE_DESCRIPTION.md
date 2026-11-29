@@ -2,7 +2,7 @@
 
 Draft listing copy for App Store Connect. Paste into the store listing; the app does not load this file at runtime. Keep this aligned with the live product when features change.
 
-**Current app version (see `app.json`):** 1.3
+**Current app version (see `app.json`):** 1.3.1
 
 **Privacy Policy URL (App Store Connect):** https://certamenprep.org/privacy/
 
@@ -10,9 +10,9 @@ Draft listing copy for App Store Connect. Paste into the store listing; the app 
 
 ## Promotional Text (170 characters max — appears at top)
 
-Arena is here: live 1v1 Certamen. Create a room, join with a Roman-numeral code, or find a random rival.
+Arena is a live 1v1. Climb 11 Roman ranks, buzz in on streaming toss-ups, and drill six categories in Training.
 
-*(Character count: 104)*
+*(Character count: 108)*
 
 ---
 
@@ -31,6 +31,8 @@ ARENA — LIVE 1V1
 - Face a friend or a random rival on the same toss-up
 - Create a room and share its Roman-numeral code, or join a room with theirs
 - The first buzz freezes the question. A wrong answer or a timeout sends the rest of it to your rival
+- Scores stay at the top. Answers are a two-by-two grid, and Next stays on the question
+- Forfeit and press Play again. The review lists only the questions you finished
 - The host sets the length, difficulties, and categories before the match
 - Guests can play. Sign in with Apple or Google if you want the result kept
 

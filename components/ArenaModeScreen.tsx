@@ -25,7 +25,7 @@ import {
   playTickSound,
   unduckSounds,
 } from '../lib/buttonSound';
-import { getCurrentUser } from '../services/authService';
+import { getSession } from '../services/authService';
 import { getProfileByEmail } from '../services/profileService';
 import {
   ARENA_DEFAULT_SETTINGS,
@@ -38,6 +38,7 @@ import {
   arenaPoll,
   arenaPoolCount,
   arenaReconcile,
+  loadArenaName,
   readArenaName,
   writeArenaName,
   type ArenaSettings,
@@ -421,10 +422,10 @@ export function ArenaModeScreen({
   const [busy, setBusy] = useState(false);
   const [showForfeit, setShowForfeit] = useState(false);
 
-  const applyName = (value: string) => {
+  const applyName = (value: string, persist = true) => {
     const next = value.slice(0, 32);
     setName(next);
-    writeArenaName(next);
+    writeArenaName(next, { persist });
   };
 
   const loadStats = useCallback(async () => {
@@ -437,21 +438,24 @@ export function ArenaModeScreen({
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      if (!isGuestMode) {
-        const user = await getCurrentUser();
-        if (user && !user.is_anonymous) {
-          let displayName = user.user_metadata?.name || user.email?.split('@')[0] || '';
-          if (user.email) {
-            const { data: profileData } = await getProfileByEmail(user.email);
-            if (profileData) {
-              displayName = profileData.display_name || profileData.username || displayName;
-            }
+      const session = await getSession();
+      const user = session?.user ?? null;
+      const savedName = await loadArenaName(user?.id ?? 'guest');
+      if (cancelled) return;
+      setName(savedName);
+
+      if (!isGuestMode && user && !user.is_anonymous) {
+        let displayName = user.user_metadata?.name || user.email?.split('@')[0] || '';
+        if (user.email) {
+          const { data: profileData } = await getProfileByEmail(user.email);
+          if (profileData) {
+            displayName = profileData.display_name || profileData.username || displayName;
           }
-          const home = displayName.trim().slice(0, 32);
-          if (!cancelled && home) {
-            setHomeName(home);
-            if (!readArenaName()) applyName(home);
-          }
+        }
+        const home = displayName.trim().slice(0, 32);
+        if (!cancelled && home) {
+          setHomeName(home);
+          if (!readArenaName()) applyName(home, false);
         }
       }
       const rec = await arenaReconcile();

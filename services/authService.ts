@@ -1,6 +1,7 @@
 import { AppState, Platform } from 'react-native';
 import { EventEmitter, requireOptionalNativeModule } from 'expo-modules-core';
 import { supabase } from '../lib/supabase';
+import { forgetArenaNameMemory } from './arenaService';
 import { Session, User } from '@supabase/supabase-js';
 import * as WebBrowser from 'expo-web-browser';
 import * as AppleAuthentication from 'expo-apple-authentication';
@@ -328,6 +329,7 @@ export const signOut = async (): Promise<{ error?: AuthError }> => {
       return { error: { message: error.message } };
     }
 
+    forgetArenaNameMemory();
     return {};
   } catch (error) {
     return {

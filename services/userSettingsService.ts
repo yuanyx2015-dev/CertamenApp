@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { clearAppReviewState } from '../lib/appReview';
 import { clearPracticeLocalData } from './practiceClearedService';
 import { clearChallengeSetSize } from './challengeSetSizeService';
+import { clearStoredArenaName } from './arenaService';
 
 export type PracticeSessionDifficulty = 'easy' | 'medium' | 'hard';
 
@@ -166,6 +167,7 @@ export async function clearAllLocalAccountData(userId: string): Promise<void> {
     clearAppReviewState(),
     clearPracticeLocalData(userId),
     clearChallengeSetSize(userId),
+    clearStoredArenaName(userId),
   ]);
 }
 

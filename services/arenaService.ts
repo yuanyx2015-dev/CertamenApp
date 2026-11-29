@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 
 export const ARENA_CATEGORIES = [
@@ -113,15 +114,80 @@ export interface ArenaReviewQuestion {
   choices: { text: string; correct: boolean }[];
 }
 
-/** Name for this app process only. A full close clears it. */
+const ARENA_NAME_PREFIX = 'arena_display_name_';
+
+function arenaNameKey(userId: string): string {
+  return `${ARENA_NAME_PREFIX}${userId}`;
+}
+
+/** Last name for this process, so a remount can show it before storage returns. */
 let memoryName = '';
+let memoryUserId = '';
+/** User whose saved name has already been read this process. */
+let loadedUserId = '';
+let loadGeneration = 0;
+let pendingLoad: Promise<string> | null = null;
 
 export function readArenaName(): string {
   return memoryName;
 }
 
-export function writeArenaName(name: string): void {
+export function writeArenaName(name: string, options?: { persist?: boolean }): void {
   memoryName = name.slice(0, 32);
+  if (options?.persist === false || !memoryUserId) return;
+  void AsyncStorage.setItem(arenaNameKey(memoryUserId), memoryName).catch(() => undefined);
+}
+
+/**
+ * Restore the name saved for this account. A name typed before this resolves is kept.
+ * Returns whatever should be shown, including an empty string when nothing is saved.
+ */
+export function loadArenaName(userId: string): Promise<string> {
+  if (pendingLoad && memoryUserId === userId) return pendingLoad;
+  if (loadedUserId === userId && memoryUserId === userId) return Promise.resolve(memoryName);
+
+  const switching = memoryUserId !== '' && memoryUserId !== userId;
+  if (switching) memoryName = '';
+  const typedBeforeLoad = memoryName;
+  memoryUserId = userId;
+
+  if (typedBeforeLoad) {
+    writeArenaName(memoryName);
+    loadedUserId = userId;
+    return Promise.resolve(memoryName);
+  }
+
+  const generation = ++loadGeneration;
+  pendingLoad = (async () => {
+    try {
+      const stored = await AsyncStorage.getItem(arenaNameKey(userId));
+      if (generation === loadGeneration && memoryName === '' && typeof stored === 'string') {
+        memoryName = stored.slice(0, 32);
+      }
+    } catch {
+      // Keep the in-memory name when storage is unavailable.
+    }
+    if (generation === loadGeneration) loadedUserId = userId;
+    return memoryName;
+  })().finally(() => {
+    if (generation === loadGeneration) pendingLoad = null;
+  });
+
+  return pendingLoad;
+}
+
+/** Drop the in-memory name so the next account does not briefly inherit it. */
+export function forgetArenaNameMemory(): void {
+  memoryName = '';
+  memoryUserId = '';
+  loadedUserId = '';
+  pendingLoad = null;
+  loadGeneration += 1;
+}
+
+export async function clearStoredArenaName(userId: string): Promise<void> {
+  if (memoryUserId === userId) forgetArenaNameMemory();
+  await AsyncStorage.removeItem(arenaNameKey(userId));
 }
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
