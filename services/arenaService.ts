@@ -321,8 +321,33 @@ export function arenaReconcile() {
   }>('arena_reconcile');
 }
 
-export function arenaView(matchId: string) {
-  return call<ArenaView>('arena_view', { p_match_id: matchId });
+/** Stable coin flip for this match, so both phones attach the same tags. */
+function hostGetsFirstTag(matchId: string): boolean {
+  const n = Number.parseInt(matchId.replace(/-/g, '').slice(0, 2), 16);
+  if (Number.isNaN(n)) return true;
+  return n % 2 === 0;
+}
+
+function withArenaTag(name: string, tag: 1 | 2): string {
+  const suffix = ` [${tag}]`;
+  return `${name.slice(0, 32 - suffix.length)}${suffix}`;
+}
+
+/** When both players in this match typed the same name, label them [1] and [2]. */
+function disambiguateMatchNames(view: ArenaView): ArenaView {
+  if (!view.guest_name || view.host_name !== view.guest_name) return view;
+  const hostFirst = hostGetsFirstTag(view.match_id);
+  return {
+    ...view,
+    host_name: withArenaTag(view.host_name, hostFirst ? 1 : 2),
+    guest_name: withArenaTag(view.guest_name, hostFirst ? 2 : 1),
+  };
+}
+
+export async function arenaView(matchId: string): Promise<ArenaView> {
+  const view = await call<ArenaView>('arena_view', { p_match_id: matchId });
+  if (!view.ok) return view;
+  return disambiguateMatchNames(view);
 }
 
 export function arenaReview(matchId: string) {
